@@ -3,6 +3,44 @@ from pathlib import Path
 
 DB_PATH = Path.home() / ".prodapp" / "data.db"
 
+# Each entry is (version, sql). Append new entries here for future schema changes.
+# Never edit or remove existing entries — that would break existing databases.
+_MIGRATIONS = [
+    (1, """
+        CREATE TABLE IF NOT EXISTS events (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL,
+            description TEXT DEFAULT '',
+            date TEXT NOT NULL,
+            start_time TEXT DEFAULT '',
+            end_time TEXT DEFAULT '',
+            color TEXT DEFAULT '#4f8ef7',
+            created_at TEXT DEFAULT (datetime('now'))
+        );
+
+        CREATE TABLE IF NOT EXISTS notes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL DEFAULT 'Untitled',
+            content TEXT DEFAULT '',
+            pinned INTEGER DEFAULT 0,
+            created_at TEXT DEFAULT (datetime('now')),
+            updated_at TEXT DEFAULT (datetime('now'))
+        );
+
+        CREATE TABLE IF NOT EXISTS tasks (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL,
+            notes TEXT DEFAULT '',
+            priority INTEGER DEFAULT 1,
+            due_date TEXT DEFAULT '',
+            done INTEGER DEFAULT 0,
+            created_at TEXT DEFAULT (datetime('now'))
+        );
+    """),
+    # To add a new column in a future update, append a new tuple here, e.g.:
+    # (2, "ALTER TABLE notes ADD COLUMN tags TEXT DEFAULT '';"),
+]
+
 
 def get_connection():
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -14,38 +52,12 @@ def get_connection():
 
 def init_db():
     with get_connection() as conn:
-        conn.executescript("""
-            CREATE TABLE IF NOT EXISTS events (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                title TEXT NOT NULL,
-                description TEXT DEFAULT '',
-                date TEXT NOT NULL,
-                start_time TEXT DEFAULT '',
-                end_time TEXT DEFAULT '',
-                color TEXT DEFAULT '#4f8ef7',
-                created_at TEXT DEFAULT (datetime('now'))
-            );
-
-            CREATE TABLE IF NOT EXISTS notes (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                title TEXT NOT NULL DEFAULT 'Untitled',
-                content TEXT DEFAULT '',
-                pinned INTEGER DEFAULT 0,
-                created_at TEXT DEFAULT (datetime('now')),
-                updated_at TEXT DEFAULT (datetime('now'))
-            );
-
-            CREATE TABLE IF NOT EXISTS tasks (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                title TEXT NOT NULL,
-                notes TEXT DEFAULT '',
-                priority INTEGER DEFAULT 1,
-                due_date TEXT DEFAULT '',
-                done INTEGER DEFAULT 0,
-                created_at TEXT DEFAULT (datetime('now'))
-            );
-
-        """)
+        current_version = conn.execute("PRAGMA user_version").fetchone()[0]
+        for version, sql in _MIGRATIONS:
+            if version > current_version:
+                conn.executescript(sql)
+                conn.execute(f"PRAGMA user_version = {version}")
+                current_version = version
 
 
 # ── Events ──────────────────────────────────────────────────────────────────
