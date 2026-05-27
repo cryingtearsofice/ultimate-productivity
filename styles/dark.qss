@@ -23,6 +23,13 @@ QWidget {
     max-width: 200px;
 }
 
+/* Notes page list panel — same dark background as the main sidebar but
+   without fixed min/max-width so the QSplitter can resize it freely. */
+#notes_sidebar {
+    background-color: #181818;
+    border-right: 1px solid #2d2d2d;
+}
+
 #app_title {
     font-size: 15px;
     font-weight: 700;
@@ -286,6 +293,22 @@ QToolTip {
 }
 
 /* ── Splitter ────────────────────────────────────── */
-QSplitter::handle {
+/* width/height must be set here when a stylesheet is applied — Qt ignores
+   setHandleWidth() if the stylesheet doesn't also declare a size. */
+QSplitter::handle:horizontal {
+    width: 5px;
     background-color: #2d2d2d;
+}
+
+QSplitter::handle:horizontal:hover {
+    background-color: #4f8ef7;
+}
+
+QSplitter::handle:vertical {
+    height: 5px;
+    background-color: #2d2d2d;
+}
+
+QSplitter::handle:vertical:hover {
+    background-color: #4f8ef7;
 }
