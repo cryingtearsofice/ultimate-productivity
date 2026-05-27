@@ -5,7 +5,10 @@
       "Bash(python -c \"from PySide6.QtWidgets import QApplication; from database.db import init_db; from ui.main_window import MainWindow; print\\('All imports OK'\\); init_db\\(\\); print\\('DB init OK'\\)\")",
       "Bash(python -c \"from database.db import init_db; from ui.main_window import MainWindow; print\\('OK'\\); init_db\\(\\)\")",
       "Bash(python -c \"from database.db import init_db; from ui.main_window import MainWindow; init_db\\(\\); print\\('All OK'\\)\")",
-      "Bash(python -c \"from ui.notes_view import NotesView; print\\('OK'\\)\")"
+      "Bash(python -c \"from ui.notes_view import NotesView; print\\('OK'\\)\")",
+      "WebFetch(domain:obsidian.md)",
+      "Bash(python -c \"from ui.notes_view import NotesView; from ui.markdown_highlighter import MarkdownHighlighter; import markdown; print\\('All OK'\\)\")",
+      "Bash(python -c \"from ui.markdown_highlighter import MarkdownHighlighter; from ui.notes_view import NotesView; print\\('imports OK'\\)\")"
     ]
   }
 }
